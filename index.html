@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architect Foundations Prep — CCAR-F practice exams and study guide</title>
+<meta name="description" content="Independent practice exams, a timed mock exam and a study guide for the Claude Certified Architect – Foundations (CCAR-F) certification. 100 new questions every week.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102A43'/%3E%3Cpath d='M7 24 16 7l9 17' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M11 18h10' stroke='%2363A4FF' stroke-width='2.6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#ffffff; --ink:#102A43; --ink-2:#334E68; --muted:#627D98; --rule:#D9E2EC; --wash:#F0F4F8;
+  --blue:#1F5FAD; --blue-wash:#E8F0FB; --pass:#2F855A; --pass-wash:#E6F4EC; --fail:#B83232; --fail-wash:#FBEAEA;
+  --flag:#B7791F; --flag-wash:#FDF6E3;
+  --serif:"Charter","Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+a{color:var(--blue)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #63A4FF;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:2.2rem;line-height:1.15}
+h2{font-size:1.45rem;line-height:1.25}
+h3{font-size:1.1rem;line-height:1.3}
+p{margin:0 0 1em}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+
+/* layout */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.rail{border-right:1px solid var(--rule);padding:28px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px;background:var(--paper)}
+.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
+.brand b{font-family:var(--serif);font-size:1.12rem;line-height:1.2;display:block}
+.brand span{font-size:.8rem;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--ink-2);font-size:.95rem}
+.nav a:hover{background:var(--wash)}
+.nav a[aria-current="page"]{background:var(--ink);color:#fff}
+.nav .count{font-size:.78rem;opacity:.75}
+.rail-foot{margin-top:auto;font-size:.78rem;color:var(--muted);line-height:1.5}
+main{padding:40px 48px 80px;max-width:1000px;width:100%;min-width:0}
+.app>*{min-width:0}
+.tw{overflow-x:auto}
+.lede{font-size:1.08rem;color:var(--ink-2);max-width:62ch;margin-top:10px}
+.section{margin-top:40px}
+.section > h2{margin-bottom:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);background:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:.95rem;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#174C8C}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--blue);padding-left:8px;padding-right:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:#fff;font-size:.92rem;max-width:100%}
+
+/* the score scale: the signature element */
+.scale{margin:18px 0 6px}
+.scale svg{width:100%;height:auto;display:block;overflow:visible}
+.scale-caption{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.86rem;color:var(--muted)}
+
+.readout{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end;border:1px solid var(--rule);border-radius:var(--r);padding:28px 28px 20px}
+.readout .big{font-family:var(--serif);font-size:4.2rem;line-height:.9;font-variant-numeric:tabular-nums}
+.readout .verdict{font-size:.95rem;margin-top:8px}
+.ok{color:var(--pass)} .bad{color:var(--fail)}
+
+/* stat strip */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.facts div{padding:16px 18px;border-left:1px solid var(--rule)}
+.facts div:first-child{border-left:0;padding-left:0}
+.facts b{display:block;font-family:var(--serif);font-size:1.7rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.facts span{font-size:.85rem;color:var(--muted)}
+
+/* domain table */
+table{border-collapse:collapse;width:100%}
+.dt th{font-weight:600;font-size:.82rem;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule)}
+.dt td{padding:12px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.dt td.r,.dt th.r{text-align:right}
+.bar{height:8px;background:var(--wash);border-radius:4px;position:relative;min-width:120px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--blue)}
+.bar .pass-tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+
+/* question card */
+.q{border:1px solid var(--rule);border-radius:var(--r);padding:28px 30px}
+.q-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tag{font-size:.8rem;padding:3px 10px;border-radius:99px;background:var(--wash);color:var(--ink-2)}
+.tag.d{background:var(--blue-wash);color:var(--blue)}
+.tag.two{background:var(--flag-wash);color:var(--flag)}
+.q-text{font-family:var(--serif);font-size:1.22rem;line-height:1.5;margin:0 0 20px;max-width:70ch}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:grid;grid-template-columns:34px 1fr;gap:6px;align-items:start;text-align:left;width:100%;border:1px solid var(--rule);border-radius:8px;padding:13px 14px;background:#fff;cursor:pointer;line-height:1.5}
+.opt:hover:not(:disabled){border-color:var(--ink-2)}
+.opt .L{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--rule);font-size:.82rem;font-weight:600;color:var(--ink-2)}
+.opt[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-wash)}
+.opt[aria-pressed="true"] .L{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.right{border-color:var(--pass);background:var(--pass-wash)}
+.opt.right .L{background:var(--pass);border-color:var(--pass);color:#fff}
+.opt.wrong{border-color:var(--fail);background:var(--fail-wash)}
+.opt.wrong .L{background:var(--fail);border-color:var(--fail);color:#fff}
+.opt:disabled{cursor:default}
+.explain{margin-top:18px;border-left:3px solid var(--pass);background:var(--wash);padding:14px 18px;border-radius:0 8px 8px 0}
+.explain.no{border-left-color:var(--fail)}
+.explain p:last-child{margin:0}
+.q-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.kbd{font-size:.8rem;color:var(--muted)}
+
+/* navigator */
+.grid-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.grid-nav button{width:34px;height:34px;border-radius:6px;border:1px solid var(--rule);background:#fff;font-size:.78rem;cursor:pointer;font-variant-numeric:tabular-nums}
+.grid-nav button.done{background:var(--blue-wash);border-color:#B6CEF0}
+.grid-nav button.right{background:var(--pass-wash);border-color:#A9D5BB}
+.grid-nav button.wrong{background:var(--fail-wash);border-color:#EDB5B5}
+.grid-nav button.flagged{box-shadow:inset 0 -3px 0 var(--flag)}
+.grid-nav button.cur{outline:2px solid var(--ink);outline-offset:1px}
+
+/* exam */
+.exam-bar{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--rule);margin:-40px -48px 28px;padding:14px 48px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.clock{font-family:var(--serif);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--fail)}
+.rules{border:1px solid var(--rule);border-radius:var(--r);padding:24px 28px}
+.rules dl{display:grid;grid-template-columns:200px 1fr;gap:10px 20px;margin:0}
+.rules dt{color:var(--muted)}
+.rules dd{margin:0}
+
+/* lists */
+.list{border-top:1px solid var(--rule)}
+.list-item{display:grid;grid-template-columns:1fr auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:center}
+.empty{border:1px dashed var(--rule);border-radius:var(--r);padding:32px;text-align:center;color:var(--ink-2)}
+
+/* guide */
+.guide-domain{padding:26px 0;border-top:1px solid var(--rule)}
+.guide-domain header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:10px}
+.weight{font-family:var(--serif);font-size:1.5rem;color:var(--blue);font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.cols h3{font-family:var(--sans);font-size:.92rem;font-weight:600;margin-bottom:6px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:6px;font-size:.95rem}
+.ref td,.ref th{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top;font-size:.94rem}
+.ref th{width:34%;font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--wash);padding:1px 5px;border-radius:4px}
+
+footer.disclaimer{margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);font-size:.82rem;color:var(--muted);max-width:75ch}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px 16px;gap:12px;border-right:0;border-bottom:1px solid var(--rule)}
+  .nav{flex-direction:row;overflow-x:auto;width:100%}
+  .nav a{white-space:nowrap}
+  .nav .count{display:none}
+  .rail-foot{display:none}
+  main{padding:24px 18px 60px}
+  .exam-bar{margin:-24px -18px 20px;padding:12px 18px}
+  h1{font-size:1.7rem}
+  .readout{grid-template-columns:1fr;padding:20px}
+  .readout .big{font-size:3.2rem}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .facts div:nth-child(3){border-left:0;padding-left:0}
+  .cols{grid-template-columns:1fr}
+  .q{padding:20px 18px}
+  .rules dl{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  .dt .bar{min-width:60px}
+  .dt td,.dt th{padding:10px 6px}
+  .col-bar{display:none}
+  .q-text{font-size:1.08rem}
+  .q-foot .row{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="#/overview" aria-label="Architect Foundations Prep home">
+      <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#102A43"/><path d="M7 24 16 7l9 17" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 18h10" stroke="#63A4FF" stroke-width="2.6"/></svg>
+      <div><b>Architect Foundations Prep</b><span>For the CCAR-F exam</span></div>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/overview">Overview</a>
+      <a href="#/practice">Practice questions <span class="count" id="nc-practice"></span></a>
+      <a href="#/exam">Mock exam <span class="count">60 Qs</span></a>
+      <a href="#/review">Review mistakes <span class="count" id="nc-review"></span></a>
+      <a href="#/guide">Study guide</a>
+      <a href="#/sets">Weekly question sets <span class="count" id="nc-sets"></span></a>
+    </nav>
+    <div class="rail-foot">Independent practice material. Not affiliated with or endorsed by Anthropic.</div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/weeks.js"></script>
+<script>
+"use strict";
+/* ---------- constants ---------- */
+const DOMAINS = {
+  1:{name:"Agentic Architecture & Orchestration", w:27, exam:16},
+  2:{name:"Tool Design & MCP Integration", w:18, exam:11},
+  3:{name:"Claude Code Configuration & Workflows", w:20, exam:12},
+  4:{name:"Prompt Engineering & Structured Output", w:20, exam:12},
+  5:{name:"Context Management & Reliability", w:15, exam:9}
+};
+const PASS = 720, EXAM_SECONDS = 120*60, L = "ABCDE";
+
+/* ---------- storage (each browser keeps its own progress) ---------- */
+const KEY = "ccarf.prep.v2";
+let S = { ans:{}, exams:[], live:null };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const k = (w,id) => w + ":" + id;
+
+/* ---------- data loading ---------- */
+const WEEKS = (window.CCARF_INDEX || []).slice();
+window.CCARF_WEEKS = window.CCARF_WEEKS || {};
+function loadScript(src){ return new Promise((ok,no)=>{ const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=()=>no(new Error(src)); document.head.appendChild(t); }); }
+async function week(w){ if(!window.CCARF_WEEKS[w]) await loadScript("data/week-"+w+".js"); return window.CCARF_WEEKS[w]; }
+async function allWeeks(){ for(const w of WEEKS){ try{ await week(w); }catch(e){} } return WEEKS.filter(w=>window.CCARF_WEEKS[w]); }
+function qOf(w,id){ const b=window.CCARF_WEEKS[w]; return b && b.questions.find(q=>q.id===id); }
+function isRight(q,pick){ return [...pick].sort().join()===[...q.answer].sort().join(); }
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+const fmtDate = d => new Date(d+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+const scaled = p => Math.round(100 + 900*p);           // estimate only
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),1800); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function stats(){ // practice answers across all loaded weeks
+  const by={1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]}; let n=0,c=0;
+  for(const key in S.ans){ const a=S.ans[key]; if(!a.revealed) continue;
+    const [w,id]=key.split(":"); const q=qOf(w,+id); if(!q) continue;
+    const r=isRight(q,a.pick); n++; c+=r; by[q.domain][0]+=r; by[q.domain][1]++; }
+  return {n,c,by};
+}
+function readiness(st){ // weighted estimate from domain accuracy
+  let num=0,den=0; for(const d in DOMAINS){ const [r,t]=st.by[d]; if(t){ num+=DOMAINS[d].w*(r/t); den+=DOMAINS[d].w; } }
+  return den ? num/den : null;
+}
+
+/* score scale: 100 to 1000 with the pass line */
+function scale(value, label){
+  const x = v => 20 + (v-100)/900*760;
+  let ticks=""; for(let v=100; v<=1000; v+=100){ ticks+=`<line x1="${x(v)}" x2="${x(v)}" y1="44" y2="${v%500===0||v===100?56:52}" stroke="#9FB3C8"/><text x="${x(v)}" y="72" text-anchor="middle" font-size="11" fill="#627D98">${v}</text>`; }
+  for(let v=150; v<1000; v+=100) ticks+=`<line x1="${x(v)}" x2="${x(v)}" y1="44" y2="49" stroke="#D9E2EC"/>`;
+  const mark = value==null ? "" : `<g><line x1="${x(value)}" x2="${x(value)}" y1="14" y2="44" stroke="${value>=PASS?"#2F855A":"#B83232"}" stroke-width="3"/><circle cx="${x(value)}" cy="14" r="6" fill="${value>=PASS?"#2F855A":"#B83232"}"/><text x="${x(value)}" y="5" text-anchor="middle" font-size="12" font-weight="600" fill="#102A43">${esc(label||value)}</text></g>`;
+  return `<div class="scale" role="img" aria-label="Score scale from 100 to 1000; pass mark ${PASS}${value!=null?"; your estimate "+value:""}">
+  <svg viewBox="0 0 800 80"><rect x="20" y="30" width="${x(PASS)-20}" height="14" fill="#F0F4F8"/><rect x="${x(PASS)}" y="30" width="${780-x(PASS)}" height="14" fill="#E6F4EC"/>
+  <line x1="20" x2="780" y1="44" y2="44" stroke="#9FB3C8"/>${ticks}
+  <line x1="${x(PASS)}" x2="${x(PASS)}" y1="24" y2="58" stroke="#102A43" stroke-width="2" stroke-dasharray="3 3"/><text x="${x(PASS)+6}" y="27" font-size="11" fill="#102A43">Pass ${PASS}</text>${mark}</svg></div>`;
+}
+
+/* ---------- router ---------- */
+const routes = { overview:viewOverview, practice:viewPractice, exam:viewExam, review:viewReview, guide:viewGuide, sets:viewSets };
+let timer=null;
+async function route(){
+  clearInterval(timer);
+  const [name, arg] = (location.hash.replace(/^#\/?/,"") || "overview").split("/");
+  const fn = routes[name] || viewOverview;
+  document.querySelectorAll(".nav a").forEach(a=>{ if(a.getAttribute("href")==="#/"+(routes[name]?name:"overview")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if(!WEEKS.length){ $("#view").innerHTML = `<div class="empty">No question sets found. Keep the <b>data</b> folder next to this page.</div>`; return; }
+  await allWeeks();
+  counts();
+  await fn(arg);
+  window.scrollTo(0,0);
+}
+function counts(){
+  const total = WEEKS.reduce((s,w)=>s+((window.CCARF_WEEKS[w]||{}).questions||[]).length,0);
+  $("#nc-practice").textContent = total;
+  $("#nc-sets").textContent = WEEKS.length;
+  $("#nc-review").textContent = reviewItems().length || "";
+}
+function foot(){ return `<footer class="disclaimer">Independent study material written for the Claude Certified Architect – Foundations (CCAR-F) exam. Not affiliated with, endorsed by or sponsored by Anthropic. Every question is original practice content, not a real exam item. Exam facts come from the public CCAR-F Exam Guide v1.1 (effective November 2026). Your progress is saved only in this browser.</footer>`; }
+
+/* ---------- Overview ---------- */
+function viewOverview(){
+  const st=stats(), r=readiness(st), latest=WEEKS[0], bank=window.CCARF_WEEKS[latest];
+  const est = r==null||st.n<20 ? null : scaled(r);
+  const best = S.exams.length ? Math.max(...S.exams.map(e=>e.scaled)) : null;
+  const rows = Object.entries(DOMAINS).map(([d,D])=>{ const [c,t]=st.by[d]; const a=t?c/t:0;
+    return `<tr><td>${esc(D.name)}</td><td class="r num">${D.w}%</td>
+      <td class="col-bar" style="width:34%"><div class="bar" title="${t?pct(c,t)+"% correct":"Not started"}"><i style="width:${t?pct(c,t):0}%;background:${!t?"transparent":a>=0.72?"var(--pass)":"var(--blue)"}"></i><span class="pass-tick" style="left:72%"></span></div></td>
+      <td class="r num">${t?pct(c,t)+"%":"–"}<span class="muted small"> ${t?`(${c}/${t})`:""}</span></td>
+      <td class="r"><a class="btn ghost" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${latest}',d:'${d}'}))">Practise</a></td></tr>`; }).join("");
+  const last = S.exams.slice(-4).reverse().map(e=>`<div class="list-item"><div><b class="num">${e.scaled}</b> <span class="${e.scaled>=PASS?"ok":"bad"}">${e.scaled>=PASS?"Pass":"Below pass"}</span><div class="small muted">${new Date(e.at).toLocaleString()} · ${e.correct}/${e.total} correct · ${Math.round(e.secs/60)} min</div></div><a class="btn" href="#/exam/result-${e.at}">See results</a></div>`).join("");
+
+  $("#view").innerHTML = `
+    <h1>Pass the Claude Certified Architect – Foundations exam</h1>
+    <p class="lede">Scenario questions written to the official exam guide and weighted like the real exam. There's a timed 60-question mock exam that scores you on the 100–1000 scale, and a new set of 100 questions every week.</p>
+
+    <div class="section">
+      <div class="readout">
+        <div><div class="big">${est ?? "—"}</div><div class="verdict ${est==null?"muted":est>=PASS?"ok":"bad"}">${est==null?"Answer 20 questions to see your estimate":est>=PASS?"On track to pass":"Not yet at the pass mark"}</div></div>
+        <div>${scale(est, est!=null?"You ~"+est:"")}
+          <div class="scale-caption"><span>Estimated score, from your practice accuracy weighted by exam domain</span><span>${best!=null?"Best mock exam: <b class=num>"+best+"</b>":"No mock exam yet"}</span></div></div>
+      </div>
+      <div class="row" style="margin-top:18px"><a class="btn primary" href="#/exam">Take a 60-question mock exam</a><a class="btn" href="#/practice">Practise this week's questions</a></div>
+    </div>
+
+    <div class="section facts">
+      <div><b class="num">${st.n}</b><span>Questions answered</span></div>
+      <div><b class="num">${st.n?pct(st.c,st.n)+"%":"–"}</b><span>Practice accuracy</span></div>
+      <div><b class="num">${S.exams.length}</b><span>Mock exams taken</span></div>
+      <div><b class="num">${WEEKS.length*100}</b><span>Questions in ${WEEKS.length} weekly set${WEEKS.length>1?"s":""}</span></div>
+    </div>
+
+    <div class="section"><h2>Where you stand in each domain</h2>
+      <p class="muted small">The dark tick marks 72%, a rough line for exam readiness. Weights are the share of the real exam.</p>
+      <div class="tw"><table class="dt"><thead><tr><th>Domain</th><th class="r">Exam weight</th><th class="col-bar">Accuracy</th><th class="r">Score</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+
+    <div class="section"><h2>This week's set</h2>
+      <div class="list"><div class="list-item"><div><b>Week of ${fmtDate(latest)}</b><div class="small muted">${bank.questions.length} new questions across all five domains and six scenarios. ${esc(bank.guideVersion)}.</div></div><a class="btn" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${latest}'}))">Start</a></div></div>
+    </div>
+
+    <div class="section"><h2>About the exam</h2>
+      <div class="rules"><dl>
+        <dt>Format</dt><dd>60 multiple-choice and multiple-response questions in 120 minutes</dd>
+        <dt>Structure</dt><dd>4 scenarios, drawn at random from a bank of 6</dd>
+        <dt>Pass mark</dt><dd>Scaled score of 720 on a 100–1000 scale</dd>
+        <dt>Delivery and fee</dt><dd>Proctored online or at a Pearson VUE centre, US$125</dd>
+        <dt>Who can sit it</dt><dd>People at Claude Partner Network organisations</dd>
+        <dt>Current guide</dt><dd>Version 1.1, effective November 2026 (same content as 1.0)</dd>
+      </dl></div>
+    </div>
+
+    ${last?`<div class="section"><h2>Recent mock exams</h2><div class="list">${last}</div></div>`:""}
+    ${foot()}`;
+}
+
+/* ---------- Practice ---------- */
+let P = { w:null, d:"", s:"", f:"", list:[], i:0 };
+async function viewPractice(){
+  const pre = JSON.parse(sessionStorage.getItem("pf")||"null"); sessionStorage.removeItem("pf");
+  if(pre){ P.w=pre.w; P.d=pre.d||""; P.s=""; P.f=""; P.i=0; }
+  if(!P.w || !WEEKS.includes(P.w)) P.w = WEEKS[0];
+  buildList(); drawPractice();
+}
+function buildList(){
+  const b=window.CCARF_WEEKS[P.w];
+  P.list = b.questions.filter(q=>{
+    if(P.d && String(q.domain)!==P.d) return false;
+    if(P.s && String(q.scenario)!==P.s) return false;
+    const a=S.ans[k(P.w,q.id)];
+    if(P.f==="new" && a && a.revealed) return false;
+    if(P.f==="wrong" && !(a && a.revealed && !isRight(q,a.pick))) return false;
+    if(P.f==="flag" && !(a && a.flag)) return false;
+    return true; }).map(q=>q.id);
+  if(P.i>=P.list.length) P.i=0;
+}
+function drawPractice(){
+  const b=window.CCARF_WEEKS[P.w];
+  const scen={}; b.questions.forEach(q=>scen[q.scenario]=q.scenarioName);
+  const id=P.list[P.i], q=id&&qOf(P.w,id);
+  const a=q ? (S.ans[k(P.w,q.id)] || {pick:[],revealed:false,flag:false}) : null;
+  let card = `<div class="empty">No questions match these filters. <button class="btn ghost" onclick="P.d=P.s=P.f='';buildList();drawPractice()">Clear filters</button></div>`;
+  if(q){
+    const opts=q.options.map((o,i)=>{ const l=L[i], picked=a.pick.includes(l); let cls="opt";
+      if(a.revealed && q.answer.includes(l)) cls+=" right"; else if(a.revealed && picked) cls+=" wrong";
+      return `<button class="${cls}" data-l="${l}" aria-pressed="${picked}" ${a.revealed?"disabled":""}><span class="L">${l}</span><span>${esc(o)}</span></button>`; }).join("");
+    const ok=a.revealed && isRight(q,a.pick);
+    card = `<article class="q" aria-labelledby="qt">
+      <div class="q-meta"><span class="tag d">${esc(q.domainName)}</span><span class="tag">Scenario: ${esc(q.scenarioName)}</span>${q.multi?'<span class="tag two">Choose two</span>':""}</div>
+      <p class="q-text" id="qt">${esc(q.question)}</p>
+      <div class="opts" id="opts">${opts}</div>
+      ${a.revealed?`<div class="explain ${ok?"":"no"}"><p><b class="${ok?"ok":"bad"}">${ok?"Correct.":a.pick.length?"Not quite.":"Not answered."}</b> The answer is <b>${q.answer.join(" and ")}</b>.</p><p>${esc(q.explanation)}</p></div>`:""}
+      <div class="q-foot">
+        <div class="row">
+          <button class="btn primary" id="reveal" ${a.revealed?"disabled":""}>Reveal answer</button>
+          <button class="btn" id="flag" aria-pressed="${!!a.flag}">${a.flag?"Flagged":"Flag for review"}</button>
+          ${a.revealed?'<button class="btn ghost" id="retry">Try again</button>':""}
+        </div>
+        <div class="row"><button class="btn" id="prev" ${P.i===0?"disabled":""}>Previous</button><span class="num small muted">${P.i+1} of ${P.list.length}</span><button class="btn dark" id="next" ${P.i>=P.list.length-1?"disabled":""}>Next question</button></div>
+      </div>
+      <div class="kbd hide-sm" style="margin-top:14px">Keys: A–E to choose, Enter to reveal, ← → to move</div>
+    </article>`;
+  }
+  const nav = P.list.map((qid,i)=>{ const x=S.ans[k(P.w,qid)], qq=qOf(P.w,qid); let c="";
+    if(x&&x.revealed) c=isRight(qq,x.pick)?"right":"wrong"; else if(x&&x.pick&&x.pick.length) c="done";
+    if(x&&x.flag) c+=" flagged"; if(i===P.i) c+=" cur";
+    return `<button class="${c}" data-i="${i}" aria-label="Question ${qid}">${qid}</button>`; }).join("");
+
+  $("#view").innerHTML = `<h1>Practice questions</h1>
+    <p class="lede">Answer at your own pace. The answer stays hidden until you choose Reveal answer.</p>
+    <div class="row section" style="margin-top:22px">
+      <select id="pw" aria-label="Question set">${WEEKS.map(w=>`<option value="${w}" ${w===P.w?"selected":""}>Week of ${fmtDate(w)}${w===WEEKS[0]?" (latest)":""}</option>`).join("")}</select>
+      <select id="pd" aria-label="Domain"><option value="">All domains</option>${Object.entries(DOMAINS).map(([d,D])=>`<option value="${d}" ${P.d===d?"selected":""}>${esc(D.name)}</option>`).join("")}</select>
+      <select id="ps" aria-label="Scenario"><option value="">All scenarios</option>${Object.keys(scen).sort().map(s=>`<option value="${s}" ${P.s===s?"selected":""}>${esc(scen[s])}</option>`).join("")}</select>
+      <select id="pf" aria-label="Status"><option value="">All questions</option><option value="new" ${P.f==="new"?"selected":""}>Not answered yet</option><option value="wrong" ${P.f==="wrong"?"selected":""}>Answered wrongly</option><option value="flag" ${P.f==="flag"?"selected":""}>Flagged</option></select>
+      <button class="btn ghost" id="shuf">Shuffle</button>
+    </div>
+    <div style="margin-top:20px">${card}</div>
+    <div class="grid-nav" aria-label="Jump to question">${nav}</div>
+    ${foot()}`;
+
+  $("#pw").onchange=e=>{P.w=e.target.value;P.i=0;buildList();drawPractice();};
+  $("#pd").onchange=e=>{P.d=e.target.value;P.i=0;buildList();drawPractice();};
+  $("#ps").onchange=e=>{P.s=e.target.value;P.i=0;buildList();drawPractice();};
+  $("#pf").onchange=e=>{P.f=e.target.value;P.i=0;buildList();drawPractice();};
+  $("#shuf").onclick=()=>{shuffle(P.list);P.i=0;drawPractice();toast("Order shuffled");};
+  document.querySelectorAll(".grid-nav button").forEach(b=>b.onclick=()=>{P.i=+b.dataset.i;drawPractice();});
+  if(!q) return;
+  const key=k(P.w,q.id); const A=()=>S.ans[key]||(S.ans[key]={pick:[],revealed:false,flag:false});
+  document.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>choose(b.dataset.l));
+  function choose(l){ const x=A(); if(x.revealed) return;
+    if(q.multi){ x.pick = x.pick.includes(l) ? x.pick.filter(v=>v!==l) : (x.pick.length<q.answer.length ? [...x.pick,l] : x.pick); }
+    else x.pick=[l];
+    save(); document.querySelectorAll("#opts .opt").forEach(b=>b.setAttribute("aria-pressed", x.pick.includes(b.dataset.l))); }
+  $("#reveal").onclick=()=>{ A().revealed=true; save(); counts(); drawPractice(); };
+  $("#flag").onclick=()=>{ A().flag=!A().flag; save(); counts(); drawPractice(); toast(A().flag?"Flagged for review":"Flag removed"); };
+  if($("#retry")) $("#retry").onclick=()=>{ const x=A(); x.revealed=false; x.pick=[]; save(); drawPractice(); };
+  $("#prev").onclick=()=>{P.i--;drawPractice();};
+  $("#next").onclick=()=>{P.i++;drawPractice();};
+  document.onkeydown = e => { if(!location.hash.startsWith("#/practice")||e.target.tagName==="SELECT") return;
+    const l=e.key.toUpperCase(); if("ABCDE".includes(l)&&l.length===1&&L.indexOf(l)<q.options.length){choose(l);}
+    else if(e.key==="Enter"&&!A().revealed&&e.target.tagName!=="BUTTON"){ $("#reveal").click(); }
+    else if(e.key==="ArrowRight"&&P.i<P.list.length-1){P.i++;drawPractice();}
+    else if(e.key==="ArrowLeft"&&P.i>0){P.i--;drawPractice();} };
+}
+
+/* ---------- Mock exam ---------- */
+async function viewExam(arg){
+  document.onkeydown=null;
+  if(arg && arg.startsWith("result-")){ const e=S.exams.find(x=>String(x.at)===arg.slice(7)); return e?drawResult(e):viewExam(); }
+  if(S.live) return drawLive();
+  const sel = WEEKS.map(w=>`<option value="${w}">Week of ${fmtDate(w)}${w===WEEKS[0]?" (latest)":""}</option>`).join("");
+  $("#view").innerHTML = `<h1>Mock exam</h1>
+    <p class="lede">60 questions in 120 minutes, split across domains in the same proportions as the real exam. You won't see answers until you submit, just like on exam day.</p>
+    <div class="rules section"><dl>
+      <dt>Questions</dt><dd>16 agentic architecture, 12 Claude Code, 12 prompt engineering, 11 tool design and MCP, 9 context management</dd>
+      <dt>Time</dt><dd>120 minutes. The exam submits itself when time runs out.</dd>
+      <dt>Scoring</dt><dd>An estimate on the 100–1000 scale, with 720 as the pass mark. Anthropic doesn't publish its conversion, so treat the number as a guide.</dd>
+      <dt>During the exam</dt><dd>Move freely between questions, change answers and flag questions to come back to. If you close the page, you can carry on later.</dd>
+      <dt>Questions from</dt><dd><select id="ew" aria-label="Question set">${sel}<option value="__all">All weekly sets mixed</option></select></dd>
+    </dl></div>
+    <div class="row" style="margin-top:20px"><button class="btn primary" id="start">Start the 120-minute exam</button></div>
+    ${S.exams.length?`<div class="section"><h2>Past attempts</h2><div class="list">${S.exams.slice().reverse().map(e=>`<div class="list-item"><div><b class="num">${e.scaled}</b> <span class="${e.scaled>=PASS?"ok":"bad"}">${e.scaled>=PASS?"Pass":"Below pass"}</span><div class="small muted">${new Date(e.at).toLocaleString()} · ${e.correct}/${e.total} correct</div></div><a class="btn" href="#/exam/result-${e.at}">See results</a></div>`).join("")}</div></div>`:""}
+    ${foot()}`;
+  $("#start").onclick=()=>{
+    const src=$("#ew").value, pool=[];
+    (src==="__all"?WEEKS:[src]).forEach(w=>window.CCARF_WEEKS[w].questions.forEach(q=>pool.push({w,id:q.id,d:q.domain,s:q.scenario})));
+    let items=[]; for(const d in DOMAINS){ items=items.concat(shuffle(pool.filter(p=>String(p.d)===d)).slice(0,DOMAINS[d].exam)); }
+    items.sort((a,b)=>a.s-b.s||Math.random()-.5);   // grouped by scenario, like the real exam
+    S.live={items:items.map(({w,id})=>({w,id})), picks:{}, flags:{}, start:Date.now(), cur:0}; save(); drawLive();
+  };
+}
+function drawLive(){
+  const E=S.live, it=E.items[E.cur], q=qOf(it.w,it.id), pick=E.picks[E.cur]||[];
+  const left = Math.max(0, EXAM_SECONDS - Math.floor((Date.now()-E.start)/1000));
+  if(left<=0) return submitExam(true);
+  const answered=Object.values(E.picks).filter(p=>p.length).length;
+  $("#view").innerHTML = `
+    <div class="exam-bar"><div><b>Mock exam</b> <span class="muted small num">${answered} of ${E.items.length} answered</span></div>
+      <div class="row"><span class="clock num" id="clock" aria-live="off"></span><button class="btn dark" id="submit">Submit exam</button></div></div>
+    <article class="q">
+      <div class="q-meta"><span class="tag">Question ${E.cur+1} of ${E.items.length}</span><span class="tag">Scenario: ${esc(q.scenarioName)}</span>${q.multi?'<span class="tag two">Choose two</span>':""}</div>
+      <p class="q-text">${esc(q.question)}</p>
+      <div class="opts" id="opts">${q.options.map((o,i)=>`<button class="opt" data-l="${L[i]}" aria-pressed="${pick.includes(L[i])}"><span class="L">${L[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+      <div class="q-foot"><button class="btn" id="eflag" aria-pressed="${!!E.flags[E.cur]}">${E.flags[E.cur]?"Flagged":"Flag for review"}</button>
+        <div class="row"><button class="btn" id="eprev" ${E.cur===0?"disabled":""}>Previous</button><button class="btn dark" id="enext">${E.cur===E.items.length-1?"Review and submit":"Next question"}</button></div></div>
+    </article>
+    <div class="grid-nav">${E.items.map((_,i)=>`<button class="${(E.picks[i]||[]).length?"done":""}${E.flags[i]?" flagged":""}${i===E.cur?" cur":""}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join("")}</div>
+    <p class="small muted" style="margin-top:12px">Blue squares are answered. An amber underline marks a flagged question.</p>`;
+  const tick=()=>{ const s=Math.max(0,EXAM_SECONDS-Math.floor((Date.now()-E.start)/1000)); const c=$("#clock"); if(!c) return;
+    c.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; c.classList.toggle("low",s<600); if(s<=0) submitExam(true); };
+  tick(); clearInterval(timer); timer=setInterval(tick,1000);
+  document.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>{ const l=b.dataset.l; let p=E.picks[E.cur]||[];
+    p = q.multi ? (p.includes(l)?p.filter(v=>v!==l):(p.length<q.answer.length?[...p,l]:p)) : [l];
+    E.picks[E.cur]=p; save(); document.querySelectorAll("#opts .opt").forEach(x=>x.setAttribute("aria-pressed",p.includes(x.dataset.l))); });
+  $("#eflag").onclick=()=>{ E.flags[E.cur]=!E.flags[E.cur]; save(); drawLive(); };
+  $("#eprev").onclick=()=>{ E.cur--; save(); drawLive(); };
+  $("#enext").onclick=()=>{ if(E.cur<E.items.length-1){ E.cur++; save(); drawLive(); } else $("#submit").click(); };
+  document.querySelectorAll(".grid-nav button").forEach(b=>b.onclick=()=>{ E.cur=+b.dataset.i; save(); drawLive(); });
+  $("#submit").onclick=()=>{ const un=E.items.length-Object.values(E.picks).filter(p=>p.length).length, fl=Object.values(E.flags).filter(Boolean).length;
+    if(confirm(`Submit your exam?${un?`\n\n${un} question${un>1?"s are":" is"} unanswered.`:""}${fl?`\n${fl} question${fl>1?"s are":" is"} flagged.`:""}`)) submitExam(false); };
+}
+function submitExam(timeUp){
+  clearInterval(timer);
+  const E=S.live; if(!E) return;
+  const by={1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]}; let c=0;
+  const items=E.items.map((it,i)=>{ const q=qOf(it.w,it.id), p=E.picks[i]||[], r=isRight(q,p); c+=r; by[q.domain][0]+=r; by[q.domain][1]++; return {w:it.w,id:it.id,pick:p,right:r}; });
+  const res={at:Date.now(), secs:Math.min(EXAM_SECONDS,Math.round((Date.now()-E.start)/1000)), total:items.length, correct:c, scaled:scaled(c/items.length), by, items, timeUp};
+  S.exams.push(res); S.live=null; save();
+  location.hash="#/exam/result-"+res.at;
+}
+function drawResult(e){
+  const passed=e.scaled>=PASS;
+  const rows=Object.entries(DOMAINS).map(([d,D])=>{ const [c,t]=e.by[d]; return `<tr><td>${esc(D.name)}</td><td class="r num">${c}/${t}</td><td style="width:36%"><div class="bar"><i style="width:${pct(c,t)}%;background:${pct(c,t)>=72?"var(--pass)":"var(--fail)"}"></i><span class="pass-tick" style="left:72%"></span></div></td><td class="r num">${pct(c,t)}%</td></tr>`; }).join("");
+  const weakest=Object.entries(DOMAINS).map(([d,D])=>[D.name,e.by[d][1]?e.by[d][0]/e.by[d][1]:1]).sort((a,b)=>a[1]-b[1])[0];
+  $("#view").innerHTML = `<h1>Mock exam results</h1>
+    <p class="lede">${new Date(e.at).toLocaleString()}${e.timeUp?". Time ran out, so the exam was submitted automatically.":""}</p>
+    <div class="section readout"><div><div class="big">${e.scaled}</div><div class="verdict ${passed?"ok":"bad"}">${passed?"Pass":"Below the pass mark"}</div></div>
+      <div>${scale(e.scaled,"You "+e.scaled)}<div class="scale-caption"><span>${e.correct} of ${e.total} correct (${pct(e.correct,e.total)}%) in ${Math.round(e.secs/60)} minutes</span><span>Estimated scaled score</span></div></div></div>
+    <div class="section"><h2>Score by domain</h2><div class="tw"><table class="dt"><thead><tr><th>Domain</th><th class="r">Correct</th><th>Accuracy</th><th class="r">Score</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="small" style="margin-top:12px">Focus next on <b>${esc(weakest[0])}</b>. <a href="#/guide">Read that domain in the study guide</a>.</p></div>
+    <div class="section"><h2>Go through your answers</h2>
+      <div class="row" style="margin-bottom:12px"><select id="rf" aria-label="Show"><option value="wrong">Wrong and unanswered only</option><option value="all">All 60 questions</option></select></div>
+      <div id="rlist"></div></div>
+    <div class="row section"><a class="btn primary" href="#/exam">Take another mock exam</a><a class="btn" href="#/overview">Back to overview</a></div>
+    ${foot()}`;
+  const draw=()=>{ const f=$("#rf").value; $("#rlist").innerHTML = e.items.map((it,i)=>({it,i})).filter(x=>f==="all"||!x.it.right).map(({it,i})=>reviewCard(qOf(it.w,it.id),it.pick,`Question ${i+1}`)).join("") || `<div class="empty">You got every question right.</div>`; };
+  $("#rf").onchange=draw; draw();
+}
+function reviewCard(q,pick,label){
+  if(!q) return "";
+  const ok=isRight(q,pick);
+  return `<article class="q" style="margin-bottom:14px"><div class="q-meta"><span class="tag">${esc(label)}</span><span class="tag d">${esc(q.domainName)}</span>${q.multi?'<span class="tag two">Choose two</span>':""}</div>
+    <p class="q-text">${esc(q.question)}</p>
+    <div class="opts">${q.options.map((o,i)=>{ const l=L[i]; let c="opt"; if(q.answer.includes(l)) c+=" right"; else if(pick.includes(l)) c+=" wrong"; return `<button class="${c}" disabled><span class="L">${l}</span><span>${esc(o)}</span></button>`; }).join("")}</div>
+    <div class="explain ${ok?"":"no"}"><p><b class="${ok?"ok":"bad"}">${ok?"Correct.":pick.length?"You chose "+pick.join(" and ")+".":"Not answered."}</b> The answer is <b>${q.answer.join(" and ")}</b>.</p><p>${esc(q.explanation)}</p></div></article>`;
+}
+
+/* ---------- Review ---------- */
+function reviewItems(){
+  const out=[]; for(const key in S.ans){ const a=S.ans[key]; const [w,id]=key.split(":"); const q=qOf(w,+id); if(!q) continue;
+    const wrong=a.revealed&&!isRight(q,a.pick); if(wrong||a.flag) out.push({w,q,a,wrong}); }
+  return out.sort((x,y)=>y.w.localeCompare(x.w)||x.q.id-y.q.id);
+}
+function viewReview(){
+  document.onkeydown=null;
+  const items=reviewItems();
+  $("#view").innerHTML = `<h1>Review mistakes</h1>
+    <p class="lede">Every practice question you got wrong or flagged, from every weekly set. Mistakes from mock exams are on each exam's results page.</p>
+    <div class="section" id="rv">${items.length?items.map(({w,q,a,wrong})=>`<div data-k="${k(w,q.id)}">${reviewCard(q,a.pick,`Week of ${fmtDate(w)}, question ${q.id}${a.flag?" (flagged)":""}`).replace("</article>",`<div class="row" style="margin-top:14px">${wrong?`<button class="btn" data-act="retry">Try it again</button>`:""}${a.flag?`<button class="btn ghost" data-act="unflag">Remove flag</button>`:""}</div></article>`)}</div>`).join(""):`<div class="empty">Nothing to review yet. Questions you get wrong or flag in practice will appear here.<div style="margin-top:14px"><a class="btn primary" href="#/practice">Start practising</a></div></div>`}</div>${foot()}`;
+  document.querySelectorAll("#rv [data-act]").forEach(b=>b.onclick=()=>{ const key=b.closest("[data-k]").dataset.k, a=S.ans[key];
+    if(b.dataset.act==="retry"){ a.revealed=false; a.pick=[]; const [w,id]=key.split(":"); save(); P.w=w; P.d=P.s=P.f=""; buildList(); P.i=Math.max(0,P.list.indexOf(+id)); location.hash="#/practice"; return; }
+    a.flag=false; save(); viewReview(); counts(); toast("Flag removed"); });
+}
+
+/* ---------- Study guide ---------- */
+const GUIDE = {
+1:{tests:["Running the agentic loop on stop_reason: keep going on \"tool_use\", stop on \"end_turn\", and send each tool_result back with its tool_use_id","Coordinator and subagent designs: hub-and-spoke routing, isolated subagent context, choosing subagents to match the query","Spawning subagents with the Task tool (it must be in allowedTools), running them in parallel from one response, defining them with AgentDefinition","Enforcing critical steps in code (prerequisite gates, hooks) rather than in the prompt","Prompt chaining for predictable work; adaptive decomposition for open-ended work","Sessions: --resume, fork_session, and when to start fresh with a summary"],
+   traps:["Ending the loop when a text block appears, or on phrases like \"done\"","Expecting a subagent to know what the coordinator knows, when it only sees what you pass it","Fixing a money or compliance rule with stronger prompt wording","Blaming subagents when the coordinator split the topic too narrowly"]},
+2:{tests:["Tool descriptions as the main driver of tool choice, and splitting or renaming tools that overlap","Structured MCP errors: isError, errorCategory (transient, validation, permission, business) and isRetryable","Telling a valid empty result apart from an access failure","Small, role-specific tool sets (about 4–5 per agent) and the tool_choice options auto, any and a forced tool","MCP scopes (.mcp.json for the project, ~/.claude.json for the user), ${ENV} expansion for secrets, resources for catalogues","Built-in tools: Grep for content, Glob for paths, Edit for targeted changes, Read plus Write as a fallback"],
+   traps:["Adding a routing classifier before fixing thin tool descriptions","Returning \"success\" with empty results when a call actually failed","Retrying business-rule errors that can never succeed","Committing tokens into .mcp.json"]},
+3:{tests:["The CLAUDE.md hierarchy: user, project and directory levels, @import, and /memory to see what is loaded","Project commands in .claude/commands/ against personal ones; skills with context: fork, allowed-tools and argument-hint","Path-scoped rules in .claude/rules/ with glob patterns for files spread across the repo","Plan mode for large or architectural changes; direct execution for small, clear fixes; the Explore subagent for noisy discovery","Refining with concrete input and output examples, tests written first, and the interview pattern","CI use: -p for non-interactive runs, --output-format json with --json-schema, re-reviews that get prior findings, independent reviewers"],
+   traps:["Putting team standards in ~/.claude/CLAUDE.md, which teammates never see","Using a directory CLAUDE.md for conventions that apply to files everywhere","Starting a 40-file migration without a plan","Letting the session that wrote the code review it"]},
+4:{tests:["Explicit, categorical review criteria and severity levels defined with code examples","2–4 targeted few-shot examples that show the reasoning for ambiguous cases and varied document formats","Structured output through tool_use and a JSON schema: syntax guaranteed, meaning not","Nullable fields, \"other\" plus detail and \"unclear\" to stop fabrication","Retrying with the specific validation error; knowing when a retry can't help","Message Batches API: 50% cheaper, up to 24 hours, no latency guarantee, custom_id, no tool calls mid-request"],
+   traps:["\"Be conservative\" as a fix for false positives","Required fields for information that may be missing","Moving a blocking pre-merge check to batch processing","Resubmitting a whole batch instead of only the failed custom_ids"]},
+5:{tests:["A persistent case-facts block for amounts, dates and IDs; trimming tool output to the fields you need","Placing key findings first and using headers to counter lost-in-the-middle","Escalating on an explicit request, a policy gap or no progress; not on sentiment or self-reported confidence","Passing structured error context up the chain: failure type, query, partial results, alternatives","Scratchpad files, manifests for crash recovery and /compact on long investigations","Accuracy by segment, stratified sampling of high-confidence output, keeping sources and dates with every claim"],
+   traps:["Escalating a simple request just because the customer is annoyed","Picking one of several matching customer records","Trusting a 97% overall accuracy figure without looking by document type","Choosing one of two conflicting statistics instead of showing both with sources"]}
+};
+const REF = [
+ ["stop_reason values","\"end_turn\" (finished), \"tool_use\" (wants a tool result), \"max_tokens\" (cut off), \"stop_sequence\""],
+ ["tool_choice","\"auto\" (may answer in text), \"any\" (must call some tool), {\"type\":\"tool\",\"name\":…} (must call that tool)"],
+ ["Message Batches API","50% cost saving, results within 24 hours, no latency guarantee, match results by custom_id"],
+ ["Claude Code in CI","<code>-p</code> (non-interactive), <code>--output-format json</code>, <code>--json-schema</code>"],
+ ["Sessions","<code>--resume</code> to continue, fork_session to branch, /compact to shrink context, /memory to see loaded files"],
+ ["Where files live","Team: CLAUDE.md, .claude/commands/, .claude/skills/, .claude/rules/, .mcp.json. Personal: ~/.claude/CLAUDE.md, ~/.claude/commands/, ~/.claude.json"],
+ ["Skill frontmatter","context: fork (isolated run), allowed-tools (limit tools), argument-hint (expected arguments)"],
+ ["MCP error fields","isError, errorCategory (transient, validation, permission, business), isRetryable, a clear message"],
+ ["Deterministic controls","Hooks (PreToolUse to block, PostToolUse to normalise) and prerequisite checks in code"]
+];
+function viewGuide(){
+  document.onkeydown=null;
+  $("#view").innerHTML = `<h1>Study guide</h1>
+    <p class="lede">What each domain tests and the wrong turns the exam is built to catch. Each domain's weight is its share of the 60 questions.</p>
+    <div class="section">${Object.entries(DOMAINS).map(([d,D])=>`<section class="guide-domain"><header><h2>${esc(D.name)}</h2><span class="weight num">${D.w}%</span></header>
+      <div class="cols"><div><h3>What the exam tests</h3><ul>${GUIDE[d].tests.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+      <div><h3>Common wrong answers</h3><ul>${GUIDE[d].traps.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+      <p style="margin-top:14px"><a class="btn" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${WEEKS[0]}',d:'${d}'}))">Practise this domain</a></p></div></div></section>`).join("")}</div>
+    <div class="section"><h2>Quick reference</h2><table class="ref"><tbody>${REF.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</tbody></table></div>
+    <div class="section"><h2>The six exam scenarios</h2><p class="muted small">Your exam draws four of these at random.</p>
+      <table class="ref"><tbody>
+      <tr><th>Customer support resolution agent</th><td>Agent SDK support bot for returns, billing and accounts, using MCP tools such as get_customer, lookup_order, process_refund and escalate_to_human</td></tr>
+      <tr><th>Code generation with Claude Code</th><td>A team workflow with custom slash commands, CLAUDE.md and the choice between plan mode and direct execution</td></tr>
+      <tr><th>Multi-agent research system</th><td>A coordinator delegating search, document analysis, synthesis and report writing to subagents, producing cited reports</td></tr>
+      <tr><th>Developer productivity with Claude</th><td>An Agent SDK tool that helps engineers explore codebases, understand legacy code and automate tasks with built-in tools and MCP</td></tr>
+      <tr><th>Claude Code for CI/CD</th><td>Automated code review, test generation and pull request feedback that keeps false positives low</td></tr>
+      <tr><th>Structured data extraction</th><td>Pulling data from unstructured documents, validating it against JSON schemas and handling edge cases</td></tr>
+      </tbody></table></div>
+    ${foot()}`;
+}
+
+/* ---------- Weekly sets ---------- */
+function viewSets(){
+  document.onkeydown=null;
+  $("#view").innerHTML = `<h1>Weekly question sets</h1>
+    <p class="lede">A new set of 100 questions arrives every Saturday. Earlier sets stay here, so you can go back to any of them.</p>
+    <div class="section"><div class="tw"><table class="dt"><thead><tr><th>Set</th><th class="r">Questions</th><th class="r">Answered</th><th class="r">Accuracy</th><th></th></tr></thead><tbody>
+    ${WEEKS.map(w=>{ const b=window.CCARF_WEEKS[w]; if(!b) return ""; let n=0,c=0; b.questions.forEach(q=>{ const a=S.ans[k(w,q.id)]; if(a&&a.revealed){ n++; c+=isRight(q,a.pick);} });
+      return `<tr><td><b>Week of ${fmtDate(w)}</b>${w===WEEKS[0]?' <span class="tag d">Latest</span>':""}<div class="small muted">${esc(b.guideVersion)}</div></td><td class="r num">${b.questions.length}</td><td class="r num">${n}</td><td class="r num">${n?pct(c,n)+"%":"–"}</td>
+      <td class="r"><a class="btn" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${w}'}))">Practise</a></td></tr>`; }).join("")}
+    </tbody></table></div>
+    <div class="section"><h2>Start over</h2><p class="muted small">Clears every answer, flag and mock exam result saved in this browser. The questions themselves are not affected.</p><button class="btn" id="wipe">Clear my progress</button></div>
+    ${foot()}`;
+  $("#wipe").onclick=()=>{ if(confirm("Clear all your answers, flags and mock exam results in this browser? This can't be undone.")){ S={ans:{},exams:[],live:null}; save(); counts(); toast("Progress cleared"); viewSets(); } };
+}
+
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
