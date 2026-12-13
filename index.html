@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architect Foundations Prep — CCAR-F practice exams and study guide</title>
-<meta name="description" content="Independent practice exams, a timed mock exam and a study guide for the Claude Certified Architect – Foundations (CCAR-F) certification. 100 new questions every week.">
+<title>Claude Certification Prep — CCAR-F and CCAO-F practice exams and study guides</title>
+<meta name="description" content="Independent practice questions, timed mock exams and study guides for the Claude Certified Architect – Foundations (CCAR-F) and Claude Certified Associate – Foundations (CCAO-F) exams. 100 new questions per exam every week.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102A43'/%3E%3Cpath d='M7 24 16 7l9 17' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M11 18h10' stroke='%2363A4FF' stroke-width='2.6'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -36,6 +36,8 @@ p{margin:0 0 1em}
 .brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
 .brand b{font-family:var(--serif);font-size:1.12rem;line-height:1.2;display:block}
 .brand span{font-size:.8rem;color:var(--muted)}
+.exam-pick{display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:var(--muted)}
+.exam-pick select{width:100%;font-size:.92rem;color:var(--ink);border-color:#9FB3C8;padding:9px 10px}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--ink-2);font-size:.95rem}
 .nav a:hover{background:var(--wash)}
@@ -154,6 +156,8 @@ footer.disclaimer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ru
   .app{grid-template-columns:1fr}
   .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px 16px;gap:12px;border-right:0;border-bottom:1px solid var(--rule)}
   .nav{flex-direction:row;overflow-x:auto;width:100%}
+  .exam-pick{flex-direction:row;align-items:center;width:100%}
+  .exam-pick select{flex:1}
   .nav a{white-space:nowrap}
   .nav .count{display:none}
   .rail-foot{display:none}
@@ -180,14 +184,17 @@ footer.disclaimer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ru
 <body>
 <div class="app">
   <aside class="rail">
-    <a class="brand" href="#/overview" aria-label="Architect Foundations Prep home">
+    <a class="brand" href="#/overview" aria-label="Claude certification prep home">
       <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#102A43"/><path d="M7 24 16 7l9 17" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 18h10" stroke="#63A4FF" stroke-width="2.6"/></svg>
-      <div><b>Architect Foundations Prep</b><span>For the CCAR-F exam</span></div>
+      <div><b>Claude Certification Prep</b><span>Independent practice exams</span></div>
     </a>
+    <label class="exam-pick"><span>Exam</span>
+      <select id="examSel" aria-label="Choose the exam you are preparing for"></select>
+    </label>
     <nav class="nav" aria-label="Sections">
       <a href="#/overview">Overview</a>
       <a href="#/practice">Practice questions <span class="count" id="nc-practice"></span></a>
-      <a href="#/exam">Mock exam <span class="count">60 Qs</span></a>
+      <a href="#/exam">Mock exam <span class="count" id="nc-exam"></span></a>
       <a href="#/review">Review mistakes <span class="count" id="nc-review"></span></a>
       <a href="#/guide">Study guide</a>
       <a href="#/sets">Weekly question sets <span class="count" id="nc-sets"></span></a>
@@ -199,32 +206,70 @@ footer.disclaimer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ru
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data/weeks.js"></script>
+<script src="data/ccao-f/weeks.js"></script>
 <script>
 "use strict";
-/* ---------- constants ---------- */
-const DOMAINS = {
-  1:{name:"Agentic Architecture & Orchestration", w:27, exam:16},
-  2:{name:"Tool Design & MCP Integration", w:18, exam:11},
-  3:{name:"Claude Code Configuration & Workflows", w:20, exam:12},
-  4:{name:"Prompt Engineering & Structured Output", w:20, exam:12},
-  5:{name:"Context Management & Reliability", w:15, exam:9}
+/* ---------- exams ---------- */
+const EXAMS = {
+  "ccar-f": {
+    id:"ccar-f", code:"CCAR-F", title:"Claude Certified Architect – Foundations", short:"Architect Foundations",
+    indexVar:"CCARF_INDEX", weeksVar:"CCARF_WEEKS", file:w=>"data/week-"+w+".js", keyPrefix:"",
+    ctxLabel:"Scenario", ctxPlural:"scenarios",
+    domains:{
+      1:{name:"Agentic Architecture & Orchestration", w:27, exam:16},
+      2:{name:"Tool Design & MCP Integration", w:18, exam:11},
+      3:{name:"Claude Code Configuration & Workflows", w:20, exam:12},
+      4:{name:"Prompt Engineering & Structured Output", w:20, exam:12},
+      5:{name:"Context Management & Reliability", w:15, exam:9}},
+    mock:{total:60, minutes:120, note:"16 agentic architecture, 12 Claude Code, 12 prompt engineering, 11 tool design and MCP, 9 context management"},
+    lede:"Scenario questions for solution architects who build with the Claude API, the Agent SDK, Claude Code and MCP, written to the official exam guide and weighted like the real exam.",
+    facts:[["Format","60 multiple-choice and multiple-response questions in 120 minutes"],["Structure","4 scenarios, drawn at random from a bank of 6"],["Pass mark","Scaled score of 720 on a 100–1000 scale"],["Delivery and fee","Proctored online or at a Pearson VUE centre, US$125"],["Who can sit it","People at Claude Partner Network organisations"],["Current guide","Version 1.1, effective November 2026 (same content as 1.0)"]]
+  },
+  "ccao-f": {
+    id:"ccao-f", code:"CCAO-F", title:"Claude Certified Associate – Foundations", short:"Associate Foundations",
+    indexVar:"CCAOF_INDEX", weeksVar:"CCAOF_WEEKS", file:w=>"data/ccao-f/week-"+w+".js", keyPrefix:"ccao-f|",
+    ctxLabel:"Work context", ctxPlural:"work contexts",
+    domains:{
+      1:{name:"Task Definition and Prompting", w:15, exam:10},
+      2:{name:"Output Evaluation and Quality Control", w:20, exam:14},
+      3:{name:"Capability, Model, and Context Selection", w:15, exam:11},
+      4:{name:"Workflow Design and Integration", w:18, exam:13},
+      5:{name:"Configuration and Knowledge Management", w:15, exam:10},
+      6:{name:"Responsible Use, Data Protection, and Governance", w:17, exam:12}},
+    mock:{total:70, minutes:120, note:"14 output evaluation, 13 workflow design, 12 responsible use, 11 capability and model selection, 10 prompting, 10 configuration. The real exam scores 60 of its 70 questions and doesn't say which 10 are unscored; this mock scores all 70"},
+    lede:"Scenario questions about everyday work in the Claude app (prompting, checking output, choosing features and models, Projects, and responsible use), written to the December 2026 exam guide and weighted like the real exam.",
+    facts:[["Format","70 scenario-based questions in 120 minutes; 60 are scored and 10 are unscored, unmarked trial items"],["Pass mark","Scaled score of 720 on a 100–1000 scale"],["Delivery and fee","Proctored online or at a Pearson VUE centre, closed book, US$99"],["Who can sit it","People at Claude Partner Network organisations"],["Current guide","Version 1.1, effective 7 December 2026 (six domains; replaces the seven-domain July 2026 version)"]]
+  }
 };
-const PASS = 720, EXAM_SECONDS = 120*60, L = "ABCDE";
+let X = EXAMS[(()=>{ try{ return localStorage.getItem("ccprep.exam"); }catch(e){ return null; } })()] || EXAMS["ccar-f"];
+let DOMAINS = X.domains, WEEKS = [];
+const PASS = 720, L = "ABCDE";
+const EXAM_SECONDS = () => X.mock.minutes*60;
+function setExam(id){
+  X = EXAMS[id] || EXAMS["ccar-f"]; DOMAINS = X.domains;
+  try{ localStorage.setItem("ccprep.exam", X.id); }catch(e){}
+  WEEKS = (window[X.indexVar] || []).slice();
+  window[X.weeksVar] = window[X.weeksVar] || {};
+  P = { w:null, d:"", s:"", f:"", list:[], i:0 };
+}
 
 /* ---------- storage (each browser keeps its own progress) ---------- */
 const KEY = "ccarf.prep.v2";
 let S = { ans:{}, exams:[], live:null };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-const k = (w,id) => w + ":" + id;
+const k = (w,id) => X.keyPrefix + w + ":" + id;
+function ownKey(key){ return X.keyPrefix ? key.startsWith(X.keyPrefix) : !key.includes("|"); }
+function splitKey(key){ const [w,id] = key.slice(X.keyPrefix.length).split(":"); return [w, +id]; }
+const myExams = () => S.exams.filter(e => (e.exam||"ccar-f") === X.id);
+const liveHere = () => S.live && (S.live.exam||"ccar-f") === X.id;
 
 /* ---------- data loading ---------- */
-const WEEKS = (window.CCARF_INDEX || []).slice();
-window.CCARF_WEEKS = window.CCARF_WEEKS || {};
+const BANKS = () => window[X.weeksVar];
 function loadScript(src){ return new Promise((ok,no)=>{ const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=()=>no(new Error(src)); document.head.appendChild(t); }); }
-async function week(w){ if(!window.CCARF_WEEKS[w]) await loadScript("data/week-"+w+".js"); return window.CCARF_WEEKS[w]; }
-async function allWeeks(){ for(const w of WEEKS){ try{ await week(w); }catch(e){} } return WEEKS.filter(w=>window.CCARF_WEEKS[w]); }
-function qOf(w,id){ const b=window.CCARF_WEEKS[w]; return b && b.questions.find(q=>q.id===id); }
+async function week(w){ if(!BANKS()[w]) await loadScript(X.file(w)); return BANKS()[w]; }
+async function allWeeks(){ for(const w of WEEKS){ try{ await week(w); }catch(e){} } return WEEKS.filter(w=>BANKS()[w]); }
+function qOf(w,id){ const b=BANKS()[w]; return b && b.questions.find(q=>q.id===id); }
 function isRight(q,pick){ return [...pick].sort().join()===[...q.answer].sort().join(); }
 
 /* ---------- helpers ---------- */
@@ -237,9 +282,9 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 function stats(){ // practice answers across all loaded weeks
-  const by={1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]}; let n=0,c=0;
-  for(const key in S.ans){ const a=S.ans[key]; if(!a.revealed) continue;
-    const [w,id]=key.split(":"); const q=qOf(w,+id); if(!q) continue;
+  const by={}; for(const d in DOMAINS) by[d]=[0,0]; let n=0,c=0;
+  for(const key in S.ans){ if(!ownKey(key)) continue; const a=S.ans[key]; if(!a.revealed) continue;
+    const [w,id]=splitKey(key); const q=qOf(w,id); if(!q) continue;
     const r=isRight(q,a.pick); n++; c+=r; by[q.domain][0]+=r; by[q.domain][1]++; }
   return {n,c,by};
 }
@@ -268,35 +313,37 @@ async function route(){
   const [name, arg] = (location.hash.replace(/^#\/?/,"") || "overview").split("/");
   const fn = routes[name] || viewOverview;
   document.querySelectorAll(".nav a").forEach(a=>{ if(a.getAttribute("href")==="#/"+(routes[name]?name:"overview")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-  if(!WEEKS.length){ $("#view").innerHTML = `<div class="empty">No question sets found. Keep the <b>data</b> folder next to this page.</div>`; return; }
+  if(!WEEKS.length){ $("#view").innerHTML = `<div class="empty">No ${esc(X.code)} question sets found. Keep the <b>data</b> folder next to this page.</div>`; return; }
   await allWeeks();
   counts();
   await fn(arg);
   window.scrollTo(0,0);
 }
 function counts(){
-  const total = WEEKS.reduce((s,w)=>s+((window.CCARF_WEEKS[w]||{}).questions||[]).length,0);
+  const total = WEEKS.reduce((s,w)=>s+((BANKS()[w]||{}).questions||[]).length,0);
   $("#nc-practice").textContent = total;
   $("#nc-sets").textContent = WEEKS.length;
+  $("#nc-exam").textContent = X.mock.total + " Qs";
+  document.title = X.code + " prep — " + X.title + " practice exam and study guide";
   $("#nc-review").textContent = reviewItems().length || "";
 }
-function foot(){ return `<footer class="disclaimer">Independent study material written for the Claude Certified Architect – Foundations (CCAR-F) exam. Not affiliated with, endorsed by or sponsored by Anthropic. Every question is original practice content, not a real exam item. Exam facts come from the public CCAR-F Exam Guide v1.1 (effective November 2026). Your progress is saved only in this browser.</footer>`; }
+function foot(){ return `<footer class="disclaimer">Independent study material for the ${esc(X.title)} (${esc(X.code)}) exam. Not affiliated with, endorsed by or sponsored by Anthropic. Every question is original practice content, not a real exam item. Exam facts come from the public ${esc(X.code)} exam guide (${X.id==="ccao-f"?"version 1.1, effective 7 December 2026":"version 1.1, effective November 2026"}). Your progress is saved only in this browser.</footer>`; }
 
 /* ---------- Overview ---------- */
 function viewOverview(){
-  const st=stats(), r=readiness(st), latest=WEEKS[0], bank=window.CCARF_WEEKS[latest];
+  const st=stats(), r=readiness(st), latest=WEEKS[0], bank=BANKS()[latest];
   const est = r==null||st.n<20 ? null : scaled(r);
-  const best = S.exams.length ? Math.max(...S.exams.map(e=>e.scaled)) : null;
+  const best = myExams().length ? Math.max(...myExams().map(e=>e.scaled)) : null;
   const rows = Object.entries(DOMAINS).map(([d,D])=>{ const [c,t]=st.by[d]; const a=t?c/t:0;
     return `<tr><td>${esc(D.name)}</td><td class="r num">${D.w}%</td>
       <td class="col-bar" style="width:34%"><div class="bar" title="${t?pct(c,t)+"% correct":"Not started"}"><i style="width:${t?pct(c,t):0}%;background:${!t?"transparent":a>=0.72?"var(--pass)":"var(--blue)"}"></i><span class="pass-tick" style="left:72%"></span></div></td>
       <td class="r num">${t?pct(c,t)+"%":"–"}<span class="muted small"> ${t?`(${c}/${t})`:""}</span></td>
       <td class="r"><a class="btn ghost" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${latest}',d:'${d}'}))">Practise</a></td></tr>`; }).join("");
-  const last = S.exams.slice(-4).reverse().map(e=>`<div class="list-item"><div><b class="num">${e.scaled}</b> <span class="${e.scaled>=PASS?"ok":"bad"}">${e.scaled>=PASS?"Pass":"Below pass"}</span><div class="small muted">${new Date(e.at).toLocaleString()} · ${e.correct}/${e.total} correct · ${Math.round(e.secs/60)} min</div></div><a class="btn" href="#/exam/result-${e.at}">See results</a></div>`).join("");
+  const last = myExams().slice(-4).reverse().map(e=>`<div class="list-item"><div><b class="num">${e.scaled}</b> <span class="${e.scaled>=PASS?"ok":"bad"}">${e.scaled>=PASS?"Pass":"Below pass"}</span><div class="small muted">${new Date(e.at).toLocaleString()} · ${e.correct}/${e.total} correct · ${Math.round(e.secs/60)} min</div></div><a class="btn" href="#/exam/result-${e.at}">See results</a></div>`).join("");
 
   $("#view").innerHTML = `
-    <h1>Pass the Claude Certified Architect – Foundations exam</h1>
-    <p class="lede">Scenario questions written to the official exam guide and weighted like the real exam. There's a timed 60-question mock exam that scores you on the 100–1000 scale, and a new set of 100 questions every week.</p>
+    <h1>Pass the ${esc(X.title)} exam</h1>
+    <p class="lede">${esc(X.lede)} There's a timed ${X.mock.total}-question mock exam that scores you on the 100–1000 scale, and a new set of 100 questions every week.</p>
 
     <div class="section">
       <div class="readout">
@@ -304,13 +351,13 @@ function viewOverview(){
         <div>${scale(est, est!=null?"You ~"+est:"")}
           <div class="scale-caption"><span>Estimated score, from your practice accuracy weighted by exam domain</span><span>${best!=null?"Best mock exam: <b class=num>"+best+"</b>":"No mock exam yet"}</span></div></div>
       </div>
-      <div class="row" style="margin-top:18px"><a class="btn primary" href="#/exam">Take a 60-question mock exam</a><a class="btn" href="#/practice">Practise this week's questions</a></div>
+      <div class="row" style="margin-top:18px"><a class="btn primary" href="#/exam">Take a ${X.mock.total}-question mock exam</a><a class="btn" href="#/practice">Practise this week's questions</a></div>
     </div>
 
     <div class="section facts">
       <div><b class="num">${st.n}</b><span>Questions answered</span></div>
       <div><b class="num">${st.n?pct(st.c,st.n)+"%":"–"}</b><span>Practice accuracy</span></div>
-      <div><b class="num">${S.exams.length}</b><span>Mock exams taken</span></div>
+      <div><b class="num">${myExams().length}</b><span>Mock exams taken</span></div>
       <div><b class="num">${WEEKS.length*100}</b><span>Questions in ${WEEKS.length} weekly set${WEEKS.length>1?"s":""}</span></div>
     </div>
 
@@ -320,18 +367,11 @@ function viewOverview(){
     </div>
 
     <div class="section"><h2>This week's set</h2>
-      <div class="list"><div class="list-item"><div><b>Week of ${fmtDate(latest)}</b><div class="small muted">${bank.questions.length} new questions across all five domains and six scenarios. ${esc(bank.guideVersion)}.</div></div><a class="btn" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${latest}'}))">Start</a></div></div>
+      <div class="list"><div class="list-item"><div><b>Week of ${fmtDate(latest)}</b><div class="small muted">${bank.questions.length} new questions across all ${Object.keys(DOMAINS).length} domains. ${esc(bank.guideVersion)}.</div></div><a class="btn" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${latest}'}))">Start</a></div></div>
     </div>
 
     <div class="section"><h2>About the exam</h2>
-      <div class="rules"><dl>
-        <dt>Format</dt><dd>60 multiple-choice and multiple-response questions in 120 minutes</dd>
-        <dt>Structure</dt><dd>4 scenarios, drawn at random from a bank of 6</dd>
-        <dt>Pass mark</dt><dd>Scaled score of 720 on a 100–1000 scale</dd>
-        <dt>Delivery and fee</dt><dd>Proctored online or at a Pearson VUE centre, US$125</dd>
-        <dt>Who can sit it</dt><dd>People at Claude Partner Network organisations</dd>
-        <dt>Current guide</dt><dd>Version 1.1, effective November 2026 (same content as 1.0)</dd>
-      </dl></div>
+      <div class="rules"><dl>${X.facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>
     </div>
 
     ${last?`<div class="section"><h2>Recent mock exams</h2><div class="list">${last}</div></div>`:""}
@@ -347,7 +387,7 @@ async function viewPractice(){
   buildList(); drawPractice();
 }
 function buildList(){
-  const b=window.CCARF_WEEKS[P.w];
+  const b=BANKS()[P.w];
   P.list = b.questions.filter(q=>{
     if(P.d && String(q.domain)!==P.d) return false;
     if(P.s && String(q.scenario)!==P.s) return false;
@@ -359,7 +399,7 @@ function buildList(){
   if(P.i>=P.list.length) P.i=0;
 }
 function drawPractice(){
-  const b=window.CCARF_WEEKS[P.w];
+  const b=BANKS()[P.w];
   const scen={}; b.questions.forEach(q=>scen[q.scenario]=q.scenarioName);
   const id=P.list[P.i], q=id&&qOf(P.w,id);
   const a=q ? (S.ans[k(P.w,q.id)] || {pick:[],revealed:false,flag:false}) : null;
@@ -370,7 +410,7 @@ function drawPractice(){
       return `<button class="${cls}" data-l="${l}" aria-pressed="${picked}" ${a.revealed?"disabled":""}><span class="L">${l}</span><span>${esc(o)}</span></button>`; }).join("");
     const ok=a.revealed && isRight(q,a.pick);
     card = `<article class="q" aria-labelledby="qt">
-      <div class="q-meta"><span class="tag d">${esc(q.domainName)}</span><span class="tag">Scenario: ${esc(q.scenarioName)}</span>${q.multi?'<span class="tag two">Choose two</span>':""}</div>
+      <div class="q-meta"><span class="tag d">${esc(q.domainName)}</span><span class="tag">${esc(X.ctxLabel)}: ${esc(q.scenarioName)}</span>${q.multi?'<span class="tag two">Choose two</span>':""}</div>
       <p class="q-text" id="qt">${esc(q.question)}</p>
       <div class="opts" id="opts">${opts}</div>
       ${a.revealed?`<div class="explain ${ok?"":"no"}"><p><b class="${ok?"ok":"bad"}">${ok?"Correct.":a.pick.length?"Not quite.":"Not answered."}</b> The answer is <b>${q.answer.join(" and ")}</b>.</p><p>${esc(q.explanation)}</p></div>`:""}
@@ -395,7 +435,7 @@ function drawPractice(){
     <div class="row section" style="margin-top:22px">
       <select id="pw" aria-label="Question set">${WEEKS.map(w=>`<option value="${w}" ${w===P.w?"selected":""}>Week of ${fmtDate(w)}${w===WEEKS[0]?" (latest)":""}</option>`).join("")}</select>
       <select id="pd" aria-label="Domain"><option value="">All domains</option>${Object.entries(DOMAINS).map(([d,D])=>`<option value="${d}" ${P.d===d?"selected":""}>${esc(D.name)}</option>`).join("")}</select>
-      <select id="ps" aria-label="Scenario"><option value="">All scenarios</option>${Object.keys(scen).sort().map(s=>`<option value="${s}" ${P.s===s?"selected":""}>${esc(scen[s])}</option>`).join("")}</select>
+      <select id="ps" aria-label="${esc(X.ctxLabel)}"><option value="">All ${esc(X.ctxPlural)}</option>${Object.keys(scen).sort().map(s=>`<option value="${s}" ${P.s===s?"selected":""}>${esc(scen[s])}</option>`).join("")}</select>
       <select id="pf" aria-label="Status"><option value="">All questions</option><option value="new" ${P.f==="new"?"selected":""}>Not answered yet</option><option value="wrong" ${P.f==="wrong"?"selected":""}>Answered wrongly</option><option value="flag" ${P.f==="flag"?"selected":""}>Flagged</option></select>
       <button class="btn ghost" id="shuf">Shuffle</button>
     </div>
@@ -431,39 +471,39 @@ function drawPractice(){
 /* ---------- Mock exam ---------- */
 async function viewExam(arg){
   document.onkeydown=null;
-  if(arg && arg.startsWith("result-")){ const e=S.exams.find(x=>String(x.at)===arg.slice(7)); return e?drawResult(e):viewExam(); }
-  if(S.live) return drawLive();
+  if(arg && arg.startsWith("result-")){ const e=myExams().find(x=>String(x.at)===arg.slice(7)); return e?drawResult(e):viewExam(); }
+  if(liveHere()) return drawLive();
   const sel = WEEKS.map(w=>`<option value="${w}">Week of ${fmtDate(w)}${w===WEEKS[0]?" (latest)":""}</option>`).join("");
   $("#view").innerHTML = `<h1>Mock exam</h1>
-    <p class="lede">60 questions in 120 minutes, split across domains in the same proportions as the real exam. You won't see answers until you submit, just like on exam day.</p>
+    <p class="lede">${X.mock.total} questions in ${X.mock.minutes} minutes, split across domains in the same proportions as the real exam. You won't see answers until you submit, just like on exam day.</p>
     <div class="rules section"><dl>
-      <dt>Questions</dt><dd>16 agentic architecture, 12 Claude Code, 12 prompt engineering, 11 tool design and MCP, 9 context management</dd>
-      <dt>Time</dt><dd>120 minutes. The exam submits itself when time runs out.</dd>
+      <dt>Questions</dt><dd>${esc(X.mock.note)}</dd>
+      <dt>Time</dt><dd>${X.mock.minutes} minutes. The exam submits itself when time runs out.</dd>
       <dt>Scoring</dt><dd>An estimate on the 100–1000 scale, with 720 as the pass mark. Anthropic doesn't publish its conversion, so treat the number as a guide.</dd>
       <dt>During the exam</dt><dd>Move freely between questions, change answers and flag questions to come back to. If you close the page, you can carry on later.</dd>
       <dt>Questions from</dt><dd><select id="ew" aria-label="Question set">${sel}<option value="__all">All weekly sets mixed</option></select></dd>
     </dl></div>
-    <div class="row" style="margin-top:20px"><button class="btn primary" id="start">Start the 120-minute exam</button></div>
-    ${S.exams.length?`<div class="section"><h2>Past attempts</h2><div class="list">${S.exams.slice().reverse().map(e=>`<div class="list-item"><div><b class="num">${e.scaled}</b> <span class="${e.scaled>=PASS?"ok":"bad"}">${e.scaled>=PASS?"Pass":"Below pass"}</span><div class="small muted">${new Date(e.at).toLocaleString()} · ${e.correct}/${e.total} correct</div></div><a class="btn" href="#/exam/result-${e.at}">See results</a></div>`).join("")}</div></div>`:""}
+    <div class="row" style="margin-top:20px"><button class="btn primary" id="start">Start the ${X.mock.minutes}-minute exam</button></div>
+    ${myExams().length?`<div class="section"><h2>Past attempts</h2><div class="list">${myExams().slice().reverse().map(e=>`<div class="list-item"><div><b class="num">${e.scaled}</b> <span class="${e.scaled>=PASS?"ok":"bad"}">${e.scaled>=PASS?"Pass":"Below pass"}</span><div class="small muted">${new Date(e.at).toLocaleString()} · ${e.correct}/${e.total} correct</div></div><a class="btn" href="#/exam/result-${e.at}">See results</a></div>`).join("")}</div></div>`:""}
     ${foot()}`;
   $("#start").onclick=()=>{
     const src=$("#ew").value, pool=[];
-    (src==="__all"?WEEKS:[src]).forEach(w=>window.CCARF_WEEKS[w].questions.forEach(q=>pool.push({w,id:q.id,d:q.domain,s:q.scenario})));
+    (src==="__all"?WEEKS:[src]).forEach(w=>BANKS()[w].questions.forEach(q=>pool.push({w,id:q.id,d:q.domain,s:q.scenario})));
     let items=[]; for(const d in DOMAINS){ items=items.concat(shuffle(pool.filter(p=>String(p.d)===d)).slice(0,DOMAINS[d].exam)); }
     items.sort((a,b)=>a.s-b.s||Math.random()-.5);   // grouped by scenario, like the real exam
-    S.live={items:items.map(({w,id})=>({w,id})), picks:{}, flags:{}, start:Date.now(), cur:0}; save(); drawLive();
+    S.live={exam:X.id, items:items.map(({w,id})=>({w,id})), picks:{}, flags:{}, start:Date.now(), cur:0}; save(); drawLive();
   };
 }
 function drawLive(){
   const E=S.live, it=E.items[E.cur], q=qOf(it.w,it.id), pick=E.picks[E.cur]||[];
-  const left = Math.max(0, EXAM_SECONDS - Math.floor((Date.now()-E.start)/1000));
+  const left = Math.max(0, EXAM_SECONDS() - Math.floor((Date.now()-E.start)/1000));
   if(left<=0) return submitExam(true);
   const answered=Object.values(E.picks).filter(p=>p.length).length;
   $("#view").innerHTML = `
     <div class="exam-bar"><div><b>Mock exam</b> <span class="muted small num">${answered} of ${E.items.length} answered</span></div>
       <div class="row"><span class="clock num" id="clock" aria-live="off"></span><button class="btn dark" id="submit">Submit exam</button></div></div>
     <article class="q">
-      <div class="q-meta"><span class="tag">Question ${E.cur+1} of ${E.items.length}</span><span class="tag">Scenario: ${esc(q.scenarioName)}</span>${q.multi?'<span class="tag two">Choose two</span>':""}</div>
+      <div class="q-meta"><span class="tag">Question ${E.cur+1} of ${E.items.length}</span><span class="tag">${esc(X.ctxLabel)}: ${esc(q.scenarioName)}</span>${q.multi?'<span class="tag two">Choose two</span>':""}</div>
       <p class="q-text">${esc(q.question)}</p>
       <div class="opts" id="opts">${q.options.map((o,i)=>`<button class="opt" data-l="${L[i]}" aria-pressed="${pick.includes(L[i])}"><span class="L">${L[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
       <div class="q-foot"><button class="btn" id="eflag" aria-pressed="${!!E.flags[E.cur]}">${E.flags[E.cur]?"Flagged":"Flag for review"}</button>
@@ -471,7 +511,7 @@ function drawLive(){
     </article>
     <div class="grid-nav">${E.items.map((_,i)=>`<button class="${(E.picks[i]||[]).length?"done":""}${E.flags[i]?" flagged":""}${i===E.cur?" cur":""}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join("")}</div>
     <p class="small muted" style="margin-top:12px">Blue squares are answered. An amber underline marks a flagged question.</p>`;
-  const tick=()=>{ const s=Math.max(0,EXAM_SECONDS-Math.floor((Date.now()-E.start)/1000)); const c=$("#clock"); if(!c) return;
+  const tick=()=>{ const s=Math.max(0,EXAM_SECONDS()-Math.floor((Date.now()-E.start)/1000)); const c=$("#clock"); if(!c) return;
     c.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; c.classList.toggle("low",s<600); if(s<=0) submitExam(true); };
   tick(); clearInterval(timer); timer=setInterval(tick,1000);
   document.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>{ const l=b.dataset.l; let p=E.picks[E.cur]||[];
@@ -487,16 +527,16 @@ function drawLive(){
 function submitExam(timeUp){
   clearInterval(timer);
   const E=S.live; if(!E) return;
-  const by={1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]}; let c=0;
+  const by={}; for(const d in DOMAINS) by[d]=[0,0]; let c=0;
   const items=E.items.map((it,i)=>{ const q=qOf(it.w,it.id), p=E.picks[i]||[], r=isRight(q,p); c+=r; by[q.domain][0]+=r; by[q.domain][1]++; return {w:it.w,id:it.id,pick:p,right:r}; });
-  const res={at:Date.now(), secs:Math.min(EXAM_SECONDS,Math.round((Date.now()-E.start)/1000)), total:items.length, correct:c, scaled:scaled(c/items.length), by, items, timeUp};
+  const res={at:Date.now(), secs:Math.min(EXAM_SECONDS(),Math.round((Date.now()-E.start)/1000)), total:items.length, correct:c, scaled:scaled(c/items.length), by, items, timeUp, exam:X.id};
   S.exams.push(res); S.live=null; save();
   location.hash="#/exam/result-"+res.at;
 }
 function drawResult(e){
   const passed=e.scaled>=PASS;
-  const rows=Object.entries(DOMAINS).map(([d,D])=>{ const [c,t]=e.by[d]; return `<tr><td>${esc(D.name)}</td><td class="r num">${c}/${t}</td><td style="width:36%"><div class="bar"><i style="width:${pct(c,t)}%;background:${pct(c,t)>=72?"var(--pass)":"var(--fail)"}"></i><span class="pass-tick" style="left:72%"></span></div></td><td class="r num">${pct(c,t)}%</td></tr>`; }).join("");
-  const weakest=Object.entries(DOMAINS).map(([d,D])=>[D.name,e.by[d][1]?e.by[d][0]/e.by[d][1]:1]).sort((a,b)=>a[1]-b[1])[0];
+  const rows=Object.entries(DOMAINS).map(([d,D])=>{ const [c,t]=e.by[d]||[0,0]; return `<tr><td>${esc(D.name)}</td><td class="r num">${c}/${t}</td><td style="width:36%"><div class="bar"><i style="width:${pct(c,t)}%;background:${pct(c,t)>=72?"var(--pass)":"var(--fail)"}"></i><span class="pass-tick" style="left:72%"></span></div></td><td class="r num">${pct(c,t)}%</td></tr>`; }).join("");
+  const weakest=Object.entries(DOMAINS).map(([d,D])=>[D.name,(e.by[d]||[0,0])[1]?e.by[d][0]/e.by[d][1]:1]).sort((a,b)=>a[1]-b[1])[0];
   $("#view").innerHTML = `<h1>Mock exam results</h1>
     <p class="lede">${new Date(e.at).toLocaleString()}${e.timeUp?". Time ran out, so the exam was submitted automatically.":""}</p>
     <div class="section readout"><div><div class="big">${e.scaled}</div><div class="verdict ${passed?"ok":"bad"}">${passed?"Pass":"Below the pass mark"}</div></div>
@@ -504,7 +544,7 @@ function drawResult(e){
     <div class="section"><h2>Score by domain</h2><div class="tw"><table class="dt"><thead><tr><th>Domain</th><th class="r">Correct</th><th>Accuracy</th><th class="r">Score</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="small" style="margin-top:12px">Focus next on <b>${esc(weakest[0])}</b>. <a href="#/guide">Read that domain in the study guide</a>.</p></div>
     <div class="section"><h2>Go through your answers</h2>
-      <div class="row" style="margin-bottom:12px"><select id="rf" aria-label="Show"><option value="wrong">Wrong and unanswered only</option><option value="all">All 60 questions</option></select></div>
+      <div class="row" style="margin-bottom:12px"><select id="rf" aria-label="Show"><option value="wrong">Wrong and unanswered only</option><option value="all">All ${e.total} questions</option></select></div>
       <div id="rlist"></div></div>
     <div class="row section"><a class="btn primary" href="#/exam">Take another mock exam</a><a class="btn" href="#/overview">Back to overview</a></div>
     ${foot()}`;
@@ -522,7 +562,7 @@ function reviewCard(q,pick,label){
 
 /* ---------- Review ---------- */
 function reviewItems(){
-  const out=[]; for(const key in S.ans){ const a=S.ans[key]; const [w,id]=key.split(":"); const q=qOf(w,+id); if(!q) continue;
+  const out=[]; for(const key in S.ans){ if(!ownKey(key)) continue; const a=S.ans[key]; const [w,id]=splitKey(key); const q=qOf(w,id); if(!q) continue;
     const wrong=a.revealed&&!isRight(q,a.pick); if(wrong||a.flag) out.push({w,q,a,wrong}); }
   return out.sort((x,y)=>y.w.localeCompare(x.w)||x.q.id-y.q.id);
 }
@@ -533,12 +573,12 @@ function viewReview(){
     <p class="lede">Every practice question you got wrong or flagged, from every weekly set. Mistakes from mock exams are on each exam's results page.</p>
     <div class="section" id="rv">${items.length?items.map(({w,q,a,wrong})=>`<div data-k="${k(w,q.id)}">${reviewCard(q,a.pick,`Week of ${fmtDate(w)}, question ${q.id}${a.flag?" (flagged)":""}`).replace("</article>",`<div class="row" style="margin-top:14px">${wrong?`<button class="btn" data-act="retry">Try it again</button>`:""}${a.flag?`<button class="btn ghost" data-act="unflag">Remove flag</button>`:""}</div></article>`)}</div>`).join(""):`<div class="empty">Nothing to review yet. Questions you get wrong or flag in practice will appear here.<div style="margin-top:14px"><a class="btn primary" href="#/practice">Start practising</a></div></div>`}</div>${foot()}`;
   document.querySelectorAll("#rv [data-act]").forEach(b=>b.onclick=()=>{ const key=b.closest("[data-k]").dataset.k, a=S.ans[key];
-    if(b.dataset.act==="retry"){ a.revealed=false; a.pick=[]; const [w,id]=key.split(":"); save(); P.w=w; P.d=P.s=P.f=""; buildList(); P.i=Math.max(0,P.list.indexOf(+id)); location.hash="#/practice"; return; }
+    if(b.dataset.act==="retry"){ a.revealed=false; a.pick=[]; const [w,id]=splitKey(key); save(); P.w=w; P.d=P.s=P.f=""; buildList(); P.i=Math.max(0,P.list.indexOf(id)); location.hash="#/practice"; return; }
     a.flag=false; save(); viewReview(); counts(); toast("Flag removed"); });
 }
 
 /* ---------- Study guide ---------- */
-const GUIDE = {
+const GUIDE_CCARF = {
 1:{tests:["Running the agentic loop on stop_reason: keep going on \"tool_use\", stop on \"end_turn\", and send each tool_result back with its tool_use_id","Coordinator and subagent designs: hub-and-spoke routing, isolated subagent context, choosing subagents to match the query","Spawning subagents with the Task tool (it must be in allowedTools), running them in parallel from one response, defining them with AgentDefinition","Enforcing critical steps in code (prerequisite gates, hooks) rather than in the prompt","Prompt chaining for predictable work; adaptive decomposition for open-ended work","Sessions: --resume, fork_session, and when to start fresh with a summary"],
    traps:["Ending the loop when a text block appears, or on phrases like \"done\"","Expecting a subagent to know what the coordinator knows, when it only sees what you pass it","Fixing a money or compliance rule with stronger prompt wording","Blaming subagents when the coordinator split the topic too narrowly"]},
 2:{tests:["Tool descriptions as the main driver of tool choice, and splitting or renaming tools that overlap","Structured MCP errors: isError, errorCategory (transient, validation, permission, business) and isRetryable","Telling a valid empty result apart from an access failure","Small, role-specific tool sets (about 4–5 per agent) and the tool_choice options auto, any and a forced tool","MCP scopes (.mcp.json for the project, ~/.claude.json for the user), ${ENV} expansion for secrets, resources for catalogues","Built-in tools: Grep for content, Glob for paths, Edit for targeted changes, Read plus Write as a fallback"],
@@ -550,7 +590,16 @@ const GUIDE = {
 5:{tests:["A persistent case-facts block for amounts, dates and IDs; trimming tool output to the fields you need","Placing key findings first and using headers to counter lost-in-the-middle","Escalating on an explicit request, a policy gap or no progress; not on sentiment or self-reported confidence","Passing structured error context up the chain: failure type, query, partial results, alternatives","Scratchpad files, manifests for crash recovery and /compact on long investigations","Accuracy by segment, stratified sampling of high-confidence output, keeping sources and dates with every claim"],
    traps:["Escalating a simple request just because the customer is annoyed","Picking one of several matching customer records","Trusting a 97% overall accuracy figure without looking by document type","Choosing one of two conflicting statistics instead of showing both with sources"]}
 };
-const REF = [
+const CCARF_SCEN = `<div class="section"><h2>The six exam scenarios</h2><p class="muted small">Your exam draws four of these at random.</p>
+      <table class="ref"><tbody>
+      <tr><th>Customer support resolution agent</th><td>Agent SDK support bot for returns, billing and accounts, using MCP tools such as get_customer, lookup_order, process_refund and escalate_to_human</td></tr>
+      <tr><th>Code generation with Claude Code</th><td>A team workflow with custom slash commands, CLAUDE.md and the choice between plan mode and direct execution</td></tr>
+      <tr><th>Multi-agent research system</th><td>A coordinator delegating search, document analysis, synthesis and report writing to subagents, producing cited reports</td></tr>
+      <tr><th>Developer productivity with Claude</th><td>An Agent SDK tool that helps engineers explore codebases, understand legacy code and automate tasks with built-in tools and MCP</td></tr>
+      <tr><th>Claude Code for CI/CD</th><td>Automated code review, test generation and pull request feedback that keeps false positives low</td></tr>
+      <tr><th>Structured data extraction</th><td>Pulling data from unstructured documents, validating it against JSON schemas and handling edge cases</td></tr>
+      </tbody></table></div>`;
+const REF_CCARF = [
  ["stop_reason values","\"end_turn\" (finished), \"tool_use\" (wants a tool result), \"max_tokens\" (cut off), \"stop_sequence\""],
  ["tool_choice","\"auto\" (may answer in text), \"any\" (must call some tool), {\"type\":\"tool\",\"name\":…} (must call that tool)"],
  ["Message Batches API","50% cost saving, results within 24 hours, no latency guarantee, match results by custom_id"],
@@ -561,24 +610,42 @@ const REF = [
  ["MCP error fields","isError, errorCategory (transient, validation, permission, business), isRetryable, a clear message"],
  ["Deterministic controls","Hooks (PreToolUse to block, PostToolUse to normalise) and prerequisite checks in code"]
 ];
+
+const GUIDE_CCAOF = {
+1:{tests:["Turning a business goal into a first request: role, audience, purpose, constraints, source material and output format","Breaking a deliverable that's too big for one request into staged prompts, or a Project workflow, with checks between steps","Tracing a weak output back to what the request was missing, and choosing whether to refine, restart or change approach"],
+   traps:["Asking for \"something about\" a topic with no audience, purpose or source","Fixing a drifting chat with more corrections instead of a clean, consolidated restart","Leaving a hard constraint (such as \"never promise dates\") unstated and hoping Claude infers it"]},
+2:{tests:["Judging output against the requirements and sources, then sorting it into ready, needs revision or needs a person","Spotting unsupported content: unfindable citations, oddly precise statistics, contradictions and bias","Matching review depth to the cost of an error and to the audience, and knowing when to escalate","Choosing the right output: a chat reply, an artifact or document, structured data, or a computed result"],
+   traps:["Treating a confident, fluent tone as evidence of accuracy","Relying on Claude's self-review alone for high-stakes content","Asking for mental arithmetic on large data instead of code-based analysis"]},
+3:{tests:["Matching a task to the right capability: chat, Projects, Research, code-based analysis, Skills, connectors or memory","Choosing a model tier and effort level by weighing quality, speed and cost","Managing context and memory: fresh starts, summaries, Projects, keeping saved memories accurate, and incognito chats"],
+   traps:["Using the most capable, slowest setting for simple high-volume work","Answering current-events questions from training knowledge instead of Research","Keeping two clients' material in one Project or one long chat"]},
+4:{tests:["Running research, analysis or planning end to end: requirements, cited research, code-based analysis and a usable result","Deciding for each step whether Claude, a person, or Claude with human review should do it, and avoiding over-delegation","Turning recurring tasks into repeatable workflows with Projects, Skills, connectors and documented steps","Explaining to stakeholders what Claude reliably handles, where it can fail, and what oversight remains"],
+   traps:["Letting Claude send sensitive customer or people communications without review","Automating every old step as it is instead of redesigning the process","Promising stakeholders guaranteed accuracy"]},
+5:{tests:["Setting up a Project with instructions, knowledge and Skills for a recurring use, and keeping unrelated work apart","Choosing between uploads and connectors, and keeping connected knowledge current","Dividing work between standing instructions and per-request prompts so output stays consistent","Finding which layer (instructions, stale knowledge, a Skill version or memory) caused a drop in quality, and repairing it"],
+   traps:["Leaving superseded files in Project knowledge","Uploading a static copy of a document that changes every week","Rebuilding a Project from scratch before checking what changed"]},
+6:{tests:["Rating a proposed use as acceptable, acceptable with safeguards, or not acceptable","Classifying, redacting or anonymising sensitive data, judging what can be uploaded, and using memory controls","Comparing practice with the organisation's AI policy, spotting breaches, bias or transparency gaps, and choosing the right fix"],
+   traps:["Letting AI make final decisions about people with no human accountability","Uploading personal or confidential data to an unapproved tool or personal account","Thinking a \"confidential\" label in the prompt protects data"]}
+};
+const REF_CCAOF = [
+ ["AI Fluency framework (the 4Ds)","Delegation (what to hand to AI), Description (communicating the task well), Discernment (judging the output), Diligence (responsibility and transparency)"],
+ ["Model choice","More capable tiers and higher effort for complex reasoning; faster, lower-cost tiers for simple, high-volume tasks"],
+ ["Where context lives","Project for recurring work and its materials; memory for lasting personal preferences; incognito for chats that shouldn't be saved or used for memory"],
+ ["Uploads or connectors","Upload a fixed document for a one-off task; connect a source (such as Google Drive or Gmail) when the content changes and must stay current"],
+ ["Choosing the output","Chat reply to read once; artifact or document to keep and edit; table or CSV for another system; code-based analysis for exact numbers"],
+ ["Review depth","Match it to the cost of an error and the audience: light for internal notes, full verification and approval for external, financial, legal or regulated content"],
+ ["Rating a use case","Acceptable; acceptable with safeguards (such as human review or anonymised data); not acceptable (such as unsupervised decisions about people, or deceptive content)"],
+ ["Data protection basics","Share only what the task needs, remove direct identifiers, use only workspaces approved for that class of data, follow the AI policy"]
+];
 function viewGuide(){
+  const GUIDE = X.id==="ccao-f"?GUIDE_CCAOF:GUIDE_CCARF, REF = X.id==="ccao-f"?REF_CCAOF:REF_CCARF;
   document.onkeydown=null;
-  $("#view").innerHTML = `<h1>Study guide</h1>
-    <p class="lede">What each domain tests and the wrong turns the exam is built to catch. Each domain's weight is its share of the 60 questions.</p>
+  $("#view").innerHTML = `<h1>${esc(X.code)} study guide</h1>
+    <p class="lede">What each ${esc(X.code)} domain tests and the wrong turns the exam is built to catch. Each weight is the domain's share of the exam.</p>
     <div class="section">${Object.entries(DOMAINS).map(([d,D])=>`<section class="guide-domain"><header><h2>${esc(D.name)}</h2><span class="weight num">${D.w}%</span></header>
       <div class="cols"><div><h3>What the exam tests</h3><ul>${GUIDE[d].tests.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
       <div><h3>Common wrong answers</h3><ul>${GUIDE[d].traps.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
       <p style="margin-top:14px"><a class="btn" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${WEEKS[0]}',d:'${d}'}))">Practise this domain</a></p></div></div></section>`).join("")}</div>
     <div class="section"><h2>Quick reference</h2><table class="ref"><tbody>${REF.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</tbody></table></div>
-    <div class="section"><h2>The six exam scenarios</h2><p class="muted small">Your exam draws four of these at random.</p>
-      <table class="ref"><tbody>
-      <tr><th>Customer support resolution agent</th><td>Agent SDK support bot for returns, billing and accounts, using MCP tools such as get_customer, lookup_order, process_refund and escalate_to_human</td></tr>
-      <tr><th>Code generation with Claude Code</th><td>A team workflow with custom slash commands, CLAUDE.md and the choice between plan mode and direct execution</td></tr>
-      <tr><th>Multi-agent research system</th><td>A coordinator delegating search, document analysis, synthesis and report writing to subagents, producing cited reports</td></tr>
-      <tr><th>Developer productivity with Claude</th><td>An Agent SDK tool that helps engineers explore codebases, understand legacy code and automate tasks with built-in tools and MCP</td></tr>
-      <tr><th>Claude Code for CI/CD</th><td>Automated code review, test generation and pull request feedback that keeps false positives low</td></tr>
-      <tr><th>Structured data extraction</th><td>Pulling data from unstructured documents, validating it against JSON schemas and handling edge cases</td></tr>
-      </tbody></table></div>
+    ${X.id==="ccar-f"?CCARF_SCEN:""}
     ${foot()}`;
 }
 
@@ -588,15 +655,23 @@ function viewSets(){
   $("#view").innerHTML = `<h1>Weekly question sets</h1>
     <p class="lede">A new set of 100 questions arrives every Saturday. Earlier sets stay here, so you can go back to any of them.</p>
     <div class="section"><div class="tw"><table class="dt"><thead><tr><th>Set</th><th class="r">Questions</th><th class="r">Answered</th><th class="r">Accuracy</th><th></th></tr></thead><tbody>
-    ${WEEKS.map(w=>{ const b=window.CCARF_WEEKS[w]; if(!b) return ""; let n=0,c=0; b.questions.forEach(q=>{ const a=S.ans[k(w,q.id)]; if(a&&a.revealed){ n++; c+=isRight(q,a.pick);} });
+    ${WEEKS.map(w=>{ const b=BANKS()[w]; if(!b) return ""; let n=0,c=0; b.questions.forEach(q=>{ const a=S.ans[k(w,q.id)]; if(a&&a.revealed){ n++; c+=isRight(q,a.pick);} });
       return `<tr><td><b>Week of ${fmtDate(w)}</b>${w===WEEKS[0]?' <span class="tag d">Latest</span>':""}<div class="small muted">${esc(b.guideVersion)}</div></td><td class="r num">${b.questions.length}</td><td class="r num">${n}</td><td class="r num">${n?pct(c,n)+"%":"–"}</td>
       <td class="r"><a class="btn" href="#/practice" onclick="sessionStorage.setItem('pf',JSON.stringify({w:'${w}'}))">Practise</a></td></tr>`; }).join("")}
     </tbody></table></div>
-    <div class="section"><h2>Start over</h2><p class="muted small">Clears every answer, flag and mock exam result saved in this browser. The questions themselves are not affected.</p><button class="btn" id="wipe">Clear my progress</button></div>
+    <div class="section"><h2>Start over</h2><p class="muted small">Clears every ${esc(X.code)} answer, flag and mock exam result saved in this browser. Your progress on the other exam and the questions themselves are not affected.</p><button class="btn" id="wipe">Clear my ${esc(X.code)} progress</button></div>
     ${foot()}`;
-  $("#wipe").onclick=()=>{ if(confirm("Clear all your answers, flags and mock exam results in this browser? This can't be undone.")){ S={ans:{},exams:[],live:null}; save(); counts(); toast("Progress cleared"); viewSets(); } };
+  $("#wipe").onclick=()=>{ if(confirm(`Clear all your ${X.code} answers, flags and mock exam results in this browser? This can't be undone.`)){ for(const key in S.ans) if(ownKey(key)) delete S.ans[key]; S.exams=S.exams.filter(e=>(e.exam||"ccar-f")!==X.id); if(liveHere()) S.live=null; save(); counts(); toast("Progress cleared"); viewSets(); } };
 }
 
+function fillExamSel(){
+  const sel=$("#examSel");
+  sel.innerHTML=Object.values(EXAMS).map(e=>`<option value="${e.id}" ${e.id===X.id?"selected":""}>${esc(e.id==="ccao-f"?"Associate":"Architect")} (${esc(e.code)})</option>`).join("");
+  sel.onchange=()=>{ setExam(sel.value); toast("Switched to "+X.code); if(location.hash.startsWith("#/exam/")) location.hash="#/exam"; else route(); };
+}
+const qs = new URLSearchParams(location.search).get("exam");
+setExam(EXAMS[qs] ? qs : X.id);
+fillExamSel();
 window.addEventListener("hashchange", route);
 route();
 </script>
