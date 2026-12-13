@@ -3,7 +3,7 @@
 Independent practice questions, timed mock exams and study guides for two Claude certifications.
 Pick the exam from the dropdown at the top left of the site.
 
-**Open the site:** https://rajeshchaudhari187-web.github.io/ccar-f-exam-prep/
+**Open the site:** https://vantablack-exe.github.io/ccar-f-exam-prep/
 (direct link to the Associate exam: add `?exam=ccao-f`)
 
 | Exam | Questions per week | Mock exam | Guide followed |
